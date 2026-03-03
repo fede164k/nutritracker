@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>NutriTracker</title>
+<style>
+body {
+font-family: Arial;
+padding: 20px;
+background-color: #f4f4f4;
+}
+input, button {
+margin: 5px 0;
+padding: 8px;
+width: 100%;
+}
+button {
+background-color: #4CAF50;
+color: white;
+border: none;
+}
+.card {
+background: white;
+padding: 15px;
+margin-bottom: 15px;
+border-radius: 10px;
+}
+</style>
+</head>
+<body>
+
+<h2>NutriTracker</h2>
+
+<div class="card">
+<h3>Agregar alimento</h3>
+<input id="nombre" placeholder="Nombre">
+<input id="calorias" placeholder="Calorías /100g">
+<input id="proteinas" placeholder="Proteínas /100g">
+<input id="carbohidratos" placeholder="Carbohidratos /100g">
+<input id="grasas" placeholder="Grasas /100g">
+<button onclick="agregarAlimento()">Agregar</button>
+</div>
+
+<div class="card">
+<h3>Registrar comida</h3>
+<input id="comida" placeholder="Nombre del alimento">
+<input id="gramos" placeholder="Gramos">
+<button onclick="registrarComida()">Registrar</button>
+</div>
+
+<div class="card">
+<h3>Total del día</h3>
+<p id="totales"></p>
+<button onclick="verTotales()">Ver Totales</button>
+</div>
+
+<script>
+let alimentos = JSON.parse(localStorage.getItem("alimentos")) || {
+pollo: {calorias:165, proteinas:31, carbohidratos:0, grasas:3.6},
+arroz: {calorias:130, proteinas:2.7, carbohidratos:28, grasas:0.3}
+};
+
+let totales = {calorias:0, proteinas:0, carbohidratos:0, grasas:0};
+
+function guardar() {
+localStorage.setItem("alimentos", JSON.stringify(alimentos));
+}
+
+function agregarAlimento() {
+let nombre = document.getElementById("nombre").value.toLowerCase();
+alimentos[nombre] = {
+calorias: parseFloat(document.getElementById("calorias").value),
+proteinas: parseFloat(document.getElementById("proteinas").value),
+carbohidratos: parseFloat(document.getElementById("carbohidratos").value),
+grasas: parseFloat(document.getElementById("grasas").value)
+};
+guardar();
+alert("Alimento agregado");
+}
+
+function registrarComida() {
+let comida = document.getElementById("comida").value.toLowerCase();
+let gramos = parseFloat(document.getElementById("gramos").value);
+
+if (!alimentos[comida]) {
+alert("Alimento no encontrado");
+return;
+}
+
+let factor = gramos / 100;
+let datos = alimentos[comida];
+
+totales.calorias += datos.calorias * factor;
+totales.proteinas += datos.proteinas * factor;
+totales.carbohidratos += datos.carbohidratos * factor;
+totales.grasas += datos.grasas * factor;
+
+alert("Comida registrada");
+}
+
+function verTotales() {
+document.getElementById("totales").innerHTML =
+"Calorías: " + totales.calorias.toFixed(2) + " kcal<br>" +
+"Proteínas: " + totales.proteinas.toFixed(2) + " g<br>" +
+"Carbohidratos: " + totales.carbohidratos.toFixed(2) + " g<br>" +
+"Grasas: " + totales.grasas.toFixed(2) + " g";
+}
+</script>
+
+</body>
+</html>
